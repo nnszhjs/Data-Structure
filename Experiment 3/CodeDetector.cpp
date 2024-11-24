@@ -2,8 +2,8 @@
 
 int main() {
     // 定义两份代码文件路径
-    std::string filePath1 = "./data/codebank/yoj492f1.cpp";
-    std::string filePath2 = "./data/codebank/yoj492f2.cpp";
+    std::string filePath1 = "./data/codebank/117.cpp";
+    std::string filePath2 = "./data/codebank/160.cpp";
     
     // 预处理代码
     std::string code1 = preprocessCode(filePath1);
