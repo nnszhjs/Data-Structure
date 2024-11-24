@@ -32,7 +32,7 @@ std::string preprocessCode(const std::string& filePath) {
     // 匹配流操作和常用数学函数
     std::regex inputStreamRegex("\\b(cin|ifstream|istringstream|scanf)\\b"); // 输入流
     std::regex outputStreamRegex("\\b(cout|cerr|clog|ofstream|ostringstream|printf)\\b"); // 输出流
-    std::regex mathFunctionsRegex(R"(\b(abs|sqrt|pow|sin|cos|log|exp)\b)"); // 常用数学函数
+    std::regex mathFunctionsRegex("\\b(abs|sqrt|pow|sin|cos|log|exp)\\b"); // 常用数学函数
 
     // 匹配一般变量类型
     std::regex intRegex("(\\b(short|long|unsigned\\s+)?int\\b)|(\\b(unsigned\\s+)?short\\b)|(\\b(unsigned\\s+)?long\\b)|(\\bunsigned\\s+long\\b)");
