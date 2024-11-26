@@ -2,12 +2,14 @@
 
 int main() {
     // 定义两份代码文件路径
-    std::string filePath1 = "./data/codebank/117.cpp";
-    std::string filePath2 = "./data/codebank/160.cpp";
-    
+    // std::string filePath1 = "./data/codebank/117.cpp";
+    // std::string filePath2 = "./data/codebank/160.cpp";
+    std::string filePath1 = "./data/test/345_name.cpp";
+    std::string filePath2 = "./data/test/test345revise.cpp";
+    CodeStatistics cc;
     // 预处理代码
-    std::string code1 = preprocessCode(filePath1);
-    std::string code2 = preprocessCode(filePath2);
+    std::string code1 = preprocessCode(filePath1, cc);
+    std::string code2 = preprocessCode(filePath2, cc);
 
     // // 输出预处理后的代码
     // std::cout << "预处理后的代码1:\n" << code1 << std::endl;
@@ -60,16 +62,6 @@ int main() {
     }
     std::cout << std::endl;
 
-    // 输出完整的特征向量
-    std::cout << "完整特征向量1:\n";
-    for (int i = 0; i < vector1.size(); ++i) {
-        std::cout << "Index " << i << ": " << vector1[i] << std::endl;
-    }
-
-    std::cout << "完整特征向量2:\n";
-    for (int i = 0; i < vector2.size(); ++i) {
-        std::cout << "Index " << i << ": " << vector2[i] << std::endl;
-    }
 
     // 计算余弦相似度
     double similarity = cosineSimilarity(vector1, vector2);

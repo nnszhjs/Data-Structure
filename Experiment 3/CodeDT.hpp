@@ -4,6 +4,7 @@
 #include <fstream>
 #include <string>
 #include <unordered_map>
+#include <map>
 #include <vector>
 #include <cmath>
 #include <regex>
@@ -127,12 +128,12 @@ std::string preprocessCode(const std::string& filePath, CodeStatistics& stats) {
             stats.totalCommentLineLength += customLength(line); // 使用自定义长度函数
             continue;
         }
-        // 匹配单行注释
+        // 匹配单行注释并统计注释行数
         if (std::regex_search(line, match, singleLineCommentRegex)) {
             stats.totalCommentLines++;
-            stats.totalCommentLineLength += customLength(line); // 使用自定义长度函数
-            continue;
+            stats.totalCommentLineLength += customLength(match.str()); // 使用自定义长度函数
         }
+        line = std::regex_replace(line, singleLineCommentRegex, "");
         // 匹配宏定义
         line = std::regex_replace(line, macroRegex, "");
         // 去掉宏定义
@@ -282,3 +283,80 @@ void printCodeStatistics(const CodeStatistics& stats) {
     std::cout << "自定义函数数：" << stats.customizedFunctionNum << std::endl;
     std::cout << "变量总数：" << stats.variableNum << std::endl;
 }
+
+void getNext(int* next, const std::string& s) {
+    int j = 0;
+    next[0] = 0;
+    for(int i = 1; i < s.size(); i++) {
+        while (j > 0 && s[i] != s[j]) {
+            j = next[j - 1];
+        }
+        if (s[i] == s[j]) {
+            j++;
+        }
+        next[i] = j;
+    }
+}
+void strStr(std::string haystack, const std::string needle, int place[]) {
+    std::vector<int> next(needle.size());
+    getNext(&next[0], needle);
+    int j = 0, k=1;
+    place[0] = 0;
+    if (needle.size() == 0) {
+        return;
+    }
+    for (int i = 0; i < haystack.size(); i++) {
+        while(j > 0 && haystack[i] != needle[j]) {
+            j = next[j - 1];
+        }
+        if (haystack[i] == needle[j]) {
+            j++;
+        }
+        if (j == needle.size() ) {
+            place[k] = i - j + 1;
+            k++;
+            j = 0;
+            place[0] += 1;
+        }
+    }
+    return;
+}
+void printFindStringResult(const std::string& filePath, const std::string& str) {
+    // 颜色定义
+    static const std::string RED = "\033[31m";    // 红色
+    static const std::string MAGENTA = "\033[35m"; // 品红色
+    // static const std::string GREEN = "\033[32m";  // 绿色
+    static const std::string RESET = "\033[0m";   // 重置颜色
+
+    // 打开文件
+    std::ifstream file(filePath);
+    if (!file.is_open()) {
+        throw std::runtime_error("无法打开文件：" + filePath);
+    }
+    int* next = new int[str.size()];
+    int place[100], k = 0;
+    getNext(next, str);
+
+    std::cout << "Line|Highlighted Text" << std::endl;
+    std::string line;
+    int lineNum = 0;
+    while (std::getline(file, line)) {
+        lineNum++;
+        // 匹配到的字符串本身用红色突出显示，其他部分用默认颜色显示
+        // if (line.find(str) != std::string::npos) {
+        //     std::string highlightedLine = std::regex_replace(line, std::regex(str), MAGENTA + str + RESET);
+        //     std::cout << std::setw(4) << lineNum << " " << highlightedLine << std::endl;
+        // }
+        strStr(line, str, place);
+        if (place[0] != 0) {
+            for (int i = place[0]; i > 0; i--) {
+                line.insert(place[i]+str.size(), RESET);
+                line.insert(place[i], MAGENTA);
+            }
+            std::cout << std::setw(4) << lineNum << " " << line << std::endl;
+        }
+    }
+}
+
+
+
